@@ -306,14 +306,14 @@ function buildBuildings() {
   // ── Main Gate / Entrance (enhanced) ──
   buildMainGate();
 
-  // ── Academic Block A (Main Building) – multi-story with columns ──
+  // ── Academic Block A (Main Building) – detailed KIT replica ──
   buildMainBuilding();
 
-  // ── Academic Block B ──
-  buildBlock(50, 0, -50, 40, 16, 25, 0xc8b89a, 0xc07020, 'Block B');
+  // ── Academic Block B – red-brick 3-story (like inner courtyard blocks) ──
+  buildBrickBlock(55, 0, -50, 38, 18, 24, 'Block B');
 
   // ── Academic Block C ──
-  buildBlock(-60, 0, -50, 35, 14, 22, 0xbcae98, 0xb06818, 'Block C');
+  buildBrickBlock(-58, 0, -50, 34, 18, 24, 'Block C');
 
   // ── Library ──
   buildBlock(0, 0, 30, 45, 12, 30, 0x8a9fb8, 0x2244aa, 'Library');
@@ -442,35 +442,194 @@ function buildWelcomeBillboard() {
 }
 
 function buildMainBuilding() {
-  // Main body – large multi-story (height 24)
-  addBox(-20, 0, -60, 60, 24, 30, 0xd4c5a0, true, 'Main Building');
-  addRoof(-20, 0, -60, 61, 24, 31, 0xe08000);
+  // ═══════════════════════════════════════════════════════════════
+  //  KIT KANPUR – Main Administrative Building (SKIT)
+  //  Reference: white structure, green accent panels, curved central
+  //  portico with 6 columns, 2-story side wings, solar panels on roof,
+  //  circular garden driveway in front, Indian flag on rooftop.
+  //  Positioned at x=0, z=-75  (south end of campus, faces south)
+  // ═══════════════════════════════════════════════════════════════
 
-  // Windows
-  const parent = new THREE.Object3D();
-  parent.position.set(-20, 12, -44.5);
-  scene.add(parent);
-  const cols = 10, rows = 5;
-  for (let r = 0; r < rows; r++) {
-    for (let c = 0; c < cols; c++) {
-      makeWindow(parent, -27 + c * 6, -10 + r * 4.5, 0, 2, 2.5);
+  const BX = 0, BZ = -75; // building centre
+
+  // ── 1. LEFT WING (2-story, white) ──────────────────────────────
+  addBox(BX - 32, 0, BZ, 20, 14, 22, 0xf0eeea, true, 'Main Building L');
+  // Green accent vertical panels on left wing
+  addBox(BX - 42, 0, BZ, 2, 14, 22, 0x2e7d32, false); // far-left green strip
+  addBox(BX - 22, 0, BZ, 1.5, 14, 22, 0x2e7d32, false); // inner green strip
+  // Left wing roof (flat parapet)
+  addBox(BX - 32, 14, BZ, 22, 1, 23, 0xf0eeea, false);
+  // Left wing windows (2 rows x 3 cols)
+  for (let row = 0; row < 2; row++) {
+    for (let col = 0; col < 3; col++) {
+      const wx = BX - 39 + col * 6;
+      const wy = 3.5 + row * 6;
+      // Window frame (dark)
+      addBox(wx, wy, BZ - 11.1, 3.5, 3, 0.2, 0x1a237e, false);
+      // Glass (light blue)
+      addBox(wx, wy, BZ - 11, 3, 2.5, 0.1, 0x4fc3f7, false);
     }
   }
 
-  // Front steps
-  addBox(-20, 0, -44, 30, 0.6, 3, 0xbcaa88, false);
-  addBox(-20, 0.6, -45.5, 26, 0.6, 3, 0xbcaa88, false);
-  addBox(-20, 1.2, -47, 22, 0.6, 3, 0xbcaa88, false);
+  // ── 2. RIGHT WING (mirror of left) ─────────────────────────────
+  addBox(BX + 32, 0, BZ, 20, 14, 22, 0xf0eeea, true, 'Main Building R');
+  addBox(BX + 42, 0, BZ, 2, 14, 22, 0x2e7d32, false);
+  addBox(BX + 22, 0, BZ, 1.5, 14, 22, 0x2e7d32, false);
+  addBox(BX + 32, 14, BZ, 22, 1, 23, 0xf0eeea, false);
+  for (let row = 0; row < 2; row++) {
+    for (let col = 0; col < 3; col++) {
+      const wx = BX + 25 + col * 6;
+      const wy = 3.5 + row * 6;
+      addBox(wx, wy, BZ - 11.1, 3.5, 3, 0.2, 0x1a237e, false);
+      addBox(wx, wy, BZ - 11, 3, 2.5, 0.1, 0x4fc3f7, false);
+    }
+  }
 
-  // Facade columns (vertical cylinders)
-  const colPositions = [-27, -18, -9, 0, 9, 18, 27];
-  colPositions.forEach(cx => {
-    addCylinder(cx - 20, 0, -47, 0.6, 0.7, 20, 0xe0d8c0, true);
+  // ── 3. CENTRAL BLOCK (taller, 3-story) ─────────────────────────
+  addBox(BX, 0, BZ, 28, 20, 22, 0xf0eeea, true, 'Main Building C');
+  // Central block roof parapet
+  addBox(BX, 20, BZ, 30, 1.2, 23, 0xf0eeea, false);
+  // Green accent top-band on central block
+  addBox(BX, 19, BZ, 29, 1.5, 22.5, 0x2e7d32, false);
+  // Central windows (3 rows x 3 cols each side)
+  for (let row = 0; row < 3; row++) {
+    for (let col = 0; col < 3; col++) {
+      const wx = BX - 8 + col * 8;
+      const wy = 3 + row * 6;
+      addBox(wx, wy, BZ - 11.1, 5, 4, 0.2, 0x1a237e, false);
+      addBox(wx, wy, BZ - 11, 4.4, 3.5, 0.1, 0x4fc3f7, false);
+    }
+  }
+
+  // ── 4. PORTICO / ENTRANCE CANOPY ───────────────────────────────
+  // Curved canopy roof (flat approximation, slightly forward)
+  addBox(BX, 8, BZ - 14, 22, 0.6, 8, 0xf0eeea, false); // canopy slab
+  // Canopy underside green accent
+  addBox(BX, 7.6, BZ - 14, 21, 0.3, 7.5, 0x2e7d32, false);
+  // 6 round columns under portico
+  const porticoCols = [-9, -5.4, -1.8, 1.8, 5.4, 9];
+  porticoCols.forEach(cx => {
+    addCylinder(BX + cx, 0, BZ - 14, 0.45, 0.45, 8.6, 0xfafafa, false);
+  });
+  // Steps leading up to portico (3 steps)
+  addBox(BX, 0.15, BZ - 17,   20, 0.3, 2.5, 0xe0ddd5, false);
+  addBox(BX, 0.45, BZ - 15.5, 18, 0.3, 2,   0xe0ddd5, false);
+  addBox(BX, 0.75, BZ - 14,   16, 0.3, 1.5, 0xe0ddd5, false);
+
+  // ── 5. SKIT SIGN BOARD (yellow/green logo area) ────────────────
+  // Yellow backing board on portico fascia
+  const signBoardGeo = new THREE.PlaneGeometry(10, 3);
+  const signBoardMat = new THREE.MeshLambertMaterial({ color: 0xf9d100, side: THREE.DoubleSide });
+  const signBoard = new THREE.Mesh(signBoardGeo, signBoardMat);
+  signBoard.position.set(BX, 5, BZ - 18.1);
+  scene.add(signBoard);
+  // 'SKIT' logo circle (green)
+  const logoGeo = new THREE.CircleGeometry(1, 16);
+  const logoMat = new THREE.MeshLambertMaterial({ color: 0x2e7d32, side: THREE.DoubleSide });
+  const logo = new THREE.Mesh(logoGeo, logoMat);
+  logo.position.set(BX, 5.3, BZ - 18.15);
+  scene.add(logo);
+  // 'Kanpur Institute of Technology' text band (white strip below sign)
+  const textBandGeo = new THREE.PlaneGeometry(14, 1);
+  const textBandMat = new THREE.MeshLambertMaterial({ color: 0xffffff, side: THREE.DoubleSide });
+  const textBand = new THREE.Mesh(textBandGeo, textBandMat);
+  textBand.position.set(BX, 3.2, BZ - 18.1);
+  scene.add(textBand);
+  // Dark text colour strip on name band
+  const textColorGeo = new THREE.PlaneGeometry(13.5, 0.7);
+  const textColorMat = new THREE.MeshLambertMaterial({ color: 0x1a237e, side: THREE.DoubleSide });
+  const textColor = new THREE.Mesh(textColorGeo, textColorMat);
+  textColor.position.set(BX, 3.2, BZ - 18.05);
+  scene.add(textColor);
+
+  // ── 6. SOLAR PANELS on rooftops ────────────────────────────────
+  // Left wing solar panels
+  for (let i = 0; i < 4; i++) {
+    const sx = BX - 40 + i * 5;
+    const panelGeo = new THREE.PlaneGeometry(4, 3);
+    const panelMat = new THREE.MeshLambertMaterial({ color: 0x1a237e, side: THREE.DoubleSide });
+    const panel = new THREE.Mesh(panelGeo, panelMat);
+    panel.rotation.x = -Math.PI / 2 + 0.25; // slight tilt
+    panel.position.set(sx, 15.2, BZ - 2);
+    scene.add(panel);
+  }
+  // Right wing solar panels
+  for (let i = 0; i < 4; i++) {
+    const sx = BX + 22 + i * 5;
+    const panelGeo = new THREE.PlaneGeometry(4, 3);
+    const panelMat = new THREE.MeshLambertMaterial({ color: 0x1a237e, side: THREE.DoubleSide });
+    const panel = new THREE.Mesh(panelGeo, panelMat);
+    panel.rotation.x = -Math.PI / 2 + 0.25;
+    panel.position.set(sx, 15.2, BZ - 2);
+    scene.add(panel);
+  }
+
+  // ── 7. INDIAN FLAG on central rooftop ──────────────────────────
+  // Flag pole
+  addBox(BX, 20, BZ - 5, 0.15, 7, 0.15, 0xaaaaaa, false);
+  // Tricolour flag (3 horizontal stripes)
+  const flagColors = [0xff9900, 0xffffff, 0x138808]; // saffron, white, green
+  flagColors.forEach((col, i) => {
+    const fg = new THREE.PlaneGeometry(3, 0.67);
+    const fm = new THREE.MeshLambertMaterial({ color: col, side: THREE.DoubleSide });
+    const ff = new THREE.Mesh(fg, fm);
+    ff.position.set(BX + 1.5, 25.7 - i * 0.67, BZ - 5);
+    scene.add(ff);
+  });
+  // Navy blue Ashoka chakra dot
+  const chakraGeo = new THREE.CircleGeometry(0.2, 12);
+  const chakraMat = new THREE.MeshLambertMaterial({ color: 0x000080, side: THREE.DoubleSide });
+  const chakra = new THREE.Mesh(chakraGeo, chakraMat);
+  chakra.position.set(BX + 1.5, 25.35, BZ - 4.98);
+  scene.add(chakra);
+
+  // ── 8. DECORATIVE GREEN CORNER PILLARS (distinctive KIT style) ─
+  const cornerPillars = [
+    [BX - 44, BZ - 11], [BX - 44, BZ + 11],
+    [BX + 44, BZ - 11], [BX + 44, BZ + 11],
+    [BX - 21, BZ - 11], [BX + 21, BZ - 11],
+  ];
+  cornerPillars.forEach(([px, pz]) => {
+    // White pillar body
+    addBox(px, 0, pz, 2.5, 16, 2.5, 0xf0eeea, false);
+    // Green top cap
+    addBox(px, 15.5, pz, 3, 2, 3, 0x2e7d32, false);
+    // Green diamond accent mid-height
+    addBox(px, 8, pz, 2, 2, 2, 0x2e7d32, false);
   });
 
-  // Balconies (thin box overhangs on 2nd and 3rd floor)
-  [8, 16].forEach(fy => {
-    addBox(-20, fy, -44, 55, 0.4, 2.5, 0xd4c5a0, false);
+  // ── 9. CIRCULAR GARDEN / ROUNDABOUT in front ───────────────────
+  // Red-white striped kerb (alternating short boxes)
+  for (let i = 0; i < 20; i++) {
+    const angle = (i / 20) * Math.PI * 2;
+    const kx = BX + Math.cos(angle) * 11;
+    const kz = BZ - 30 + Math.sin(angle) * 11;
+    const col = i % 2 === 0 ? 0xcc1111 : 0xffffff;
+    addBox(kx, 0.1, kz, 1.8, 0.4, 1.8, col, false);
+  }
+  // Green grass circle inside kerb
+  const gardenGeo = new THREE.CircleGeometry(10, 32);
+  const gardenMat = new THREE.MeshLambertMaterial({ color: 0x33a833 });
+  const garden = new THREE.Mesh(gardenGeo, gardenMat);
+  garden.rotation.x = -Math.PI / 2;
+  garden.position.set(BX, 0.05, BZ - 30);
+  scene.add(garden);
+  // Small decorative bush in centre
+  addCylinder(BX, 0.05, BZ - 30, 3, 2.5, 1.5, 0x2d8c2d, false);
+  // Driveway path from gate to garden (asphalt strip)
+  addBox(BX, 0.02, BZ - 100, 18, 0.05, 60, 0x484848, false);
+
+  // ── 10. POTTED PLANTS along entrance steps ──────────────────────
+  const plantPositions = [-10, -6, 6, 10];
+  plantPositions.forEach(px => {
+    // Pot
+    addCylinder(BX + px, 0, BZ - 19, 0.4, 0.5, 0.8, 0xc1440e, false);
+    // Plant
+    const pg = new THREE.SphereGeometry(0.6, 6, 5);
+    const pm = new THREE.MeshLambertMaterial({ color: 0x2d7a2d });
+    const plant = new THREE.Mesh(pg, pm);
+    plant.position.set(BX + px, 1.3, BZ - 19);
+    scene.add(plant);
   });
 }
 
@@ -540,6 +699,55 @@ function buildParkingLot(x, z, w, d) {
     mesh.position.set(sx, 0.11, z);
     scene.add(mesh);
   }
+}
+
+// ─── BRICK ACADEMIC BLOCK (red brick, white railings, arched windows) ───────
+// Matches the inner courtyard blocks in KIT photos
+function buildBrickBlock(x, y, z, w, h, d, label) {
+  const floors = 3;
+  const floorH = h / floors;
+
+  // Main body – red brick colour
+  addBox(x, y, z, w, h, d, 0x9e3a1a, true, label);
+
+  // White balcony overhangs per floor (like in photos)
+  for (let f = 1; f < floors; f++) {
+    const fy = floorH * f;
+    // Front face balcony slab
+    addBox(x, fy, z - d / 2 - 0.6, w + 1, 0.4, 1.2, 0xf0eeea, false);
+    // White balcony railing posts
+    const postCount = Math.floor(w / 3);
+    for (let p = 0; p <= postCount; p++) {
+      const px = x - w / 2 + p * (w / postCount);
+      addBox(px, fy + 0.4, z - d / 2 - 0.6, 0.15, 0.9, 0.15, 0xfafafa, false);
+    }
+    // Railing top bar
+    addBox(x, fy + 1.3, z - d / 2 - 0.6, w + 1, 0.15, 0.15, 0xfafafa, false);
+  }
+
+  // White columns on front face (every ~4 units)
+  const colCount = Math.floor(w / 4);
+  for (let c = 0; c <= colCount; c++) {
+    const cx = x - w / 2 + c * (w / colCount);
+    addCylinder(cx, 0, z - d / 2, 0.3, 0.3, h, 0xfafafa, false);
+  }
+
+  // Arched windows (approximated as tall thin blue boxes with rounded top)
+  for (let f = 0; f < floors; f++) {
+    const cols = Math.floor(w / 4.5);
+    for (let c = 0; c < cols; c++) {
+      const wx = x - w / 2 + 2.5 + c * (w / cols);
+      const wy = floorH * f + floorH * 0.25;
+      const wh = floorH * 0.6;
+      // Window frame (white)
+      addBox(wx, wy, z - d / 2 - 0.1, 2.2, wh + 0.3, 0.3, 0xfafafa, false);
+      // Glass
+      addBox(wx, wy, z - d / 2 - 0.05, 1.8, wh, 0.1, 0x1565c0, false);
+    }
+  }
+
+  // Flat roof with white parapet
+  addBox(x, h, z, w + 0.5, 0.6, d + 0.5, 0xf0eeea, false);
 }
 
 function buildBlock(x, y, z, w, h, d, wallColor, roofColor, label) {
