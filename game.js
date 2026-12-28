@@ -113,11 +113,7 @@ function buildWorld() {
   ground.rotation.x = -Math.PI / 2;
   ground.receiveShadow = true;
   scene.add(ground);
-
-  // Paved inner courtyard
   addBox(0, 0.01, 0, 120, 0.02, 120, 0x8a8a7a, false); // main paved area
-
-  // Grass patches between buildings
   buildGrassPatches();
 
   setLoad(20, 'Laying roads…');
@@ -378,14 +374,9 @@ function buildMainGate() {
   // Tall ornate pillars (height ~12)
   addBox(-10, 0, -155, 4, 12, 4, 0xd4c5a0, true, 'Gate Pillar L');
   addBox(10, 0, -155, 4, 12, 4, 0xd4c5a0, true, 'Gate Pillar R');
-
-  // Pillar caps
   addBox(-10, 12, -155, 5, 1, 5, 0xe08000, false);
   addBox(10, 12, -155, 5, 1, 5, 0xe08000, false);
-
-  // Arch over gate
   addBox(0, 12, -155, 24, 1.8, 3.5, 0xd4c5a0, false);
-  // Arch curve (top of arch)
   addBox(0, 14, -155, 20, 1, 3, 0xd0c090, false);
 
   // 'KIT KANPUR' signage plane on arch
@@ -394,7 +385,6 @@ function buildMainGate() {
   const sign = new THREE.Mesh(signGeo, signMat);
   sign.position.set(0, 13, -153.2);
   scene.add(sign);
-  // Overlay text color band
   const textGeo = new THREE.PlaneGeometry(9.5, 1.0);
   const textMat = new THREE.MeshLambertMaterial({ color: 0xfff0c0, side: THREE.DoubleSide });
   const textPlane = new THREE.Mesh(textGeo, textMat);
@@ -404,13 +394,11 @@ function buildMainGate() {
   // Decorative iron fence on both sides of entrance road
   for (let i = 0; i < 8; i++) {
     const fx = 12 + i * 4;
-    addBox(-fx, 0, -155, 0.3, 3, 0.3, 0x333333, false);  // left side fence post
-    addBox(fx, 0, -155, 0.3, 3, 0.3, 0x333333, false);   // right side fence post
+    addBox(-fx, 0, -155, 0.3, 3, 0.3, 0x333333, false);
+    addBox(fx, 0, -155, 0.3, 3, 0.3, 0x333333, false);
     if (i < 7) {
-      // Horizontal fence rail
       addBox(-(fx + 2), 0, -155, 3.5, 0.15, 0.15, 0x333333, false);
       addBox((fx + 2), 0, -155, 3.5, 0.15, 0.15, 0x333333, false);
-      addBox(-(fx + 2), 0, -155, 3.5, 0.15, 0.15, 0x333333, false);
     }
   }
 
@@ -424,7 +412,6 @@ function buildMainGate() {
 
 function buildWelcomeBillboard() {
   // Large board (~8 wide x 3 tall) near gate
-  // Post
   addBox(28, 0, -158, 0.4, 5, 0.4, 0x888888, false);
   addBox(-28, 0, -158, 0.4, 5, 0.4, 0x888888, false);
   // Board backing
@@ -433,7 +420,6 @@ function buildWelcomeBillboard() {
   const board = new THREE.Mesh(boardGeo, boardMat);
   board.position.set(28, 5.5, -158);
   scene.add(board);
-  // Color overlay simulating 'WELCOME TO KIT KANPUR'
   const overlayGeo = new THREE.PlaneGeometry(7.6, 2.6);
   const overlayMat = new THREE.MeshLambertMaterial({ color: 0xffd060, side: THREE.DoubleSide });
   const overlay = new THREE.Mesh(overlayGeo, overlayMat);
@@ -465,8 +451,7 @@ function buildMainBuilding() {
       const wx = BX - 39 + col * 6;
       const wy = 3.5 + row * 6;
       // Window frame (dark)
-      addBox(wx, wy, BZ - 11.1, 3.5, 3, 0.2, 0x1a237e, false);
-      // Glass (light blue)
+      addBox(wx, wy, BZ - 11.1, 3.5, 3, 0.2, 0x1a237e, false); (light blue)
       addBox(wx, wy, BZ - 11, 3, 2.5, 0.1, 0x4fc3f7, false);
     }
   }
@@ -504,14 +489,11 @@ function buildMainBuilding() {
   // ── 4. PORTICO / ENTRANCE CANOPY ───────────────────────────────
   // Curved canopy roof (flat approximation, slightly forward)
   addBox(BX, 8, BZ - 14, 22, 0.6, 8, 0xf0eeea, false); // canopy slab
-  // Canopy underside green accent
   addBox(BX, 7.6, BZ - 14, 21, 0.3, 7.5, 0x2e7d32, false);
-  // 6 round columns under portico
   const porticoCols = [-9, -5.4, -1.8, 1.8, 5.4, 9];
   porticoCols.forEach(cx => {
     addCylinder(BX + cx, 0, BZ - 14, 0.45, 0.45, 8.6, 0xfafafa, false);
   });
-  // Steps leading up to portico (3 steps)
   addBox(BX, 0.15, BZ - 17,   20, 0.3, 2.5, 0xe0ddd5, false);
   addBox(BX, 0.45, BZ - 15.5, 18, 0.3, 2,   0xe0ddd5, false);
   addBox(BX, 0.75, BZ - 14,   16, 0.3, 1.5, 0xe0ddd5, false);
@@ -565,9 +547,7 @@ function buildMainBuilding() {
   }
 
   // ── 7. INDIAN FLAG on central rooftop ──────────────────────────
-  // Flag pole
   addBox(BX, 20, BZ - 5, 0.15, 7, 0.15, 0xaaaaaa, false);
-  // Tricolour flag (3 horizontal stripes)
   const flagColors = [0xff9900, 0xffffff, 0x138808]; // saffron, white, green
   flagColors.forEach((col, i) => {
     const fg = new THREE.PlaneGeometry(3, 0.67);
@@ -576,7 +556,6 @@ function buildMainBuilding() {
     ff.position.set(BX + 1.5, 25.7 - i * 0.67, BZ - 5);
     scene.add(ff);
   });
-  // Navy blue Ashoka chakra dot
   const chakraGeo = new THREE.CircleGeometry(0.2, 12);
   const chakraMat = new THREE.MeshLambertMaterial({ color: 0x000080, side: THREE.DoubleSide });
   const chakra = new THREE.Mesh(chakraGeo, chakraMat);
@@ -622,9 +601,7 @@ function buildMainBuilding() {
   // ── 10. POTTED PLANTS along entrance steps ──────────────────────
   const plantPositions = [-10, -6, 6, 10];
   plantPositions.forEach(px => {
-    // Pot
     addCylinder(BX + px, 0, BZ - 19, 0.4, 0.5, 0.8, 0xc1440e, false);
-    // Plant
     const pg = new THREE.SphereGeometry(0.6, 6, 5);
     const pm = new THREE.MeshLambertMaterial({ color: 0x2d7a2d });
     const plant = new THREE.Mesh(pg, pm);
@@ -641,13 +618,10 @@ function buildMedicalCentre() {
 }
 
 function buildSportsComplex() {
-  // Ground walls
   addBox(0, 0, 150, 90, 1.5, 1, 0x888870, false);
   addBox(0, 0, 100, 90, 1.5, 1, 0x888870, false);
   addBox(-45, 0, 125, 1, 1.5, 50, 0x888870, false);
   addBox(45, 0, 125, 1, 1.5, 50, 0x888870, false);
-
-  // Football field grass
   const fieldGeo = new THREE.PlaneGeometry(88, 48);
   const fieldMat = new THREE.MeshLambertMaterial({ color: 0x2a8c2a });
   const field = new THREE.Mesh(fieldGeo, fieldMat);
@@ -655,26 +629,19 @@ function buildSportsComplex() {
   field.position.set(0, 0.02, 125);
   field.receiveShadow = true;
   scene.add(field);
-
-  // Cricket pitch (brown strip in center)
   const pitchGeo = new THREE.PlaneGeometry(3, 20);
   const pitchMat = new THREE.MeshLambertMaterial({ color: 0x8b6914 });
   const pitch = new THREE.Mesh(pitchGeo, pitchMat);
   pitch.rotation.x = -Math.PI / 2;
   pitch.position.set(0, 0.03, 125);
   scene.add(pitch);
-
-  // Running track (TorusGeometry ring on ground)
   const trackGeo = new THREE.TorusGeometry(42, 4, 6, 40);
   const trackMat = new THREE.MeshLambertMaterial({ color: 0xcc4400 });
   const track = new THREE.Mesh(trackGeo, trackMat);
   track.rotation.x = Math.PI / 2;
   track.position.set(0, 0.04, 125);
   scene.add(track);
-
-  // Basketball court markings (white line planes)
   const lineMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
-  // Court outline
   [[0, 0, 28, 0.2], [0, 0, 0.2, 15], [0, 7.5, 28, 0.2], [14, 3.75, 0.2, 7.5], [-14, 3.75, 0.2, 7.5]].forEach(([lx, lz, lw, ld]) => {
     const lg = new THREE.PlaneGeometry(lw, ld);
     const lm = new THREE.Mesh(lg, lineMat);
@@ -685,9 +652,7 @@ function buildSportsComplex() {
 }
 
 function buildParkingLot(x, z, w, d) {
-  // Base asphalt
   addBox(x, 0, z, w, 0.1, d, 0x505050, false);
-  // Alternating stripes
   const stripeW = w / 6;
   for (let i = 0; i < 6; i++) {
     const sx = x - w / 2 + stripeW * i + stripeW / 2;
@@ -741,7 +706,6 @@ function buildBrickBlock(x, y, z, w, h, d, label) {
       const wh = floorH * 0.6;
       // Window frame (white)
       addBox(wx, wy, z - d / 2 - 0.1, 2.2, wh + 0.3, 0.3, 0xfafafa, false);
-      // Glass
       addBox(wx, wy, z - d / 2 - 0.05, 1.8, wh, 0.1, 0x1565c0, false);
     }
   }
@@ -769,21 +733,14 @@ function buildBlock(x, y, z, w, h, d, wallColor, roofColor, label) {
   return parent;
 }
 
-function addBuildingLabel(z, text, x = 0, yOff = 15) {
-  // Labels are drawn on the minimap canvas; skip 3D text to keep perf
-}
-
 function addLamp(x, z) {
-  // Pole
   addBox(x, 0, z, 0.2, 7, 0.2, 0x555555, false);
-  // Head
   const head = new THREE.Mesh(
     new THREE.BoxGeometry(1.2, 0.3, 0.6),
     sharedMat(0xaaaaaa)
   );
   head.position.set(x, 7.3, z);
   scene.add(head);
-  // Point light
   const pl = new THREE.PointLight(0xfff4c0, 0.6, 20);
   pl.position.set(x, 7.5, z);
   scene.add(pl);
@@ -845,18 +802,15 @@ function buildWall() {
 function buildWaterTank() {
   const tx = 120, tz = -80;
   const legH = 12;
-  // Four legs
   [[-3, -3], [3, -3], [-3, 3], [3, 3]].forEach(([dx, dz]) => {
     addBox(tx + dx, 0, tz + dz, 0.8, legH, 0.8, 0x888888, true);
   });
-  // Tank body (CylinderGeometry on top of legs)
   const tankGeo = new THREE.CylinderGeometry(4, 4, 6, 14);
   const tankMat = sharedMat(0x336699);
   const tank = new THREE.Mesh(tankGeo, tankMat);
   tank.position.set(tx, legH + 3, tz);
   tank.castShadow = true;
   scene.add(tank);
-  // Tank cap
   const capGeo = new THREE.CylinderGeometry(4.2, 4.2, 0.4, 14);
   const cap = new THREE.Mesh(capGeo, sharedMat(0x224477));
   cap.position.set(tx, legH + 6.2, tz);
@@ -875,34 +829,24 @@ function buildRoundabout() {
   roadRing.position.set(cx, 0.03, cz);
   roadRing.receiveShadow = true;
   scene.add(roadRing);
-
-  // Inner grass circle
   const innerGeo = new THREE.CircleGeometry(7, 32);
   const innerMat = new THREE.MeshLambertMaterial({ color: 0x3a8c3a });
   const inner = new THREE.Mesh(innerGeo, innerMat);
   inner.rotation.x = -Math.PI / 2;
   inner.position.set(cx, 0.04, cz);
   scene.add(inner);
-
-  // Fountain base
   const fbaseGeo = new THREE.CylinderGeometry(3, 3.5, 0.6, 16);
   const fbaseMat = sharedMat(0xc8c8b0);
   const fbase = new THREE.Mesh(fbaseGeo, fbaseMat);
   fbase.position.set(cx, 0.3, cz);
   scene.add(fbase);
-
-  // Fountain pillar
   addCylinder(cx, 0.6, cz, 0.4, 0.5, 2.5, 0xd0c8b0, true);
-
-  // Fountain water jet geometry (animated bob)
   const jetGeo = new THREE.SphereGeometry(0.5, 8, 6);
   const jetMat = new THREE.MeshLambertMaterial({ color: 0x44aaff, transparent: true, opacity: 0.75 });
   const jet = new THREE.Mesh(jetGeo, jetMat);
   jet.position.set(cx, 3.5, cz);
   scene.add(jet);
   animatedObjects.push({ type: 'fountain', mesh: jet, baseY: 3.5, phase: 0 });
-
-  // Extra water drops around the fountain
   for (let i = 0; i < 5; i++) {
     const angle = (i / 5) * Math.PI * 2;
     const dropGeo = new THREE.SphereGeometry(0.22, 6, 5);
@@ -945,7 +889,6 @@ function addTree(x, z) {
   trunk.position.set(x, h / 2, z);
   trunk.castShadow = true;
   scene.add(trunk);
-  // Canopy
   [[0, h + 1.2, 0, 2.5], [0.5, h + 2.2, 0.3, 2]].forEach(([dx, dy, dz, r]) => {
     const canopy = new THREE.Mesh(
       new THREE.SphereGeometry(r, 7, 5),
@@ -967,8 +910,6 @@ function buildProps() {
   [[5, -90], [-5, -90], [25, 30], [-25, 30]].forEach(([x, z]) => {
     addBox(x, 0, z, 0.6, 1.2, 0.6, 0x334433, false);
   });
-
-  // Flag pole
   const pole = new THREE.Mesh(
     new THREE.CylinderGeometry(0.1, 0.1, 15, 6),
     sharedMat(0xaaaaaa)
