@@ -1233,7 +1233,7 @@ function spawnNPC({ x, z, color, name }) {
 
 // ─── PLAYER ───────────────────────────────────────────────────────────────────
 let player = {
-  pos: new THREE.Vector3(0, 0, -145),
+  pos: new THREE.Vector3(0, 0, -170),
   vel: new THREE.Vector3(),
   yaw: 0, pitch: 0,
   hp: 100, stamina: 100,
@@ -2074,7 +2074,7 @@ window._gameCtrl = {
   },
   restart() {
     document.getElementById('pause-overlay').style.display = 'none';
-    player.pos.set(0, 0, -145);
+    player.pos.set(0, 0, -170);
     player.vel.set(0, 0, 0);
     player.hp = 100; player.stamina = 100; player.score = 0;
     player.inVehicle = null; player.mesh.visible = true;
