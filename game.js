@@ -35,7 +35,9 @@ function init() {
 
   renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  renderer.setSize(canvas.clientWidth, canvas.clientHeight);
+  // Use window dimensions because the canvas parent (#screen-game) is still
+  // display:none at this point, so canvas.clientWidth/Height would be 0.
+  renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -44,7 +46,7 @@ function init() {
   scene = new THREE.Scene();
   scene.fog = new THREE.Fog(0x87ceeb, 50, settings.fogDist);
 
-  camera = new THREE.PerspectiveCamera(70, canvas.clientWidth / canvas.clientHeight, 0.1, 1200);
+  camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 1200);
 
   // Settings sliders
   document.getElementById('set-music').addEventListener('input', e => {
@@ -1881,6 +1883,8 @@ function sfx(name) {
 function launchGame() {
   document.getElementById('screen-loading').style.display = 'none';
   document.getElementById('screen-game').style.display = 'block';
+  // Force a resize now that the canvas container is visible.
+  onResize();
   gameRunning = true;
   clock.start();
   renderer.setAnimationLoop(renderLoop);
