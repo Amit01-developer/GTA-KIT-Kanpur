@@ -4,7 +4,7 @@
  */
 import { createServer } from 'http';
 import { readFile } from 'fs/promises';
-import { extname, join, resolve } from 'path';
+import { extname, isAbsolute, join, relative, resolve, sep } from 'path';
 import { fileURLToPath } from 'url';
 import { dirname } from 'path';
 
@@ -28,12 +28,20 @@ const MIME = {
 };
 
 createServer(async (req, res) => {
-  let url = req.url.split('?')[0];
+  let url;
+  try {
+    url = decodeURIComponent(req.url.split('?')[0]);
+  } catch {
+    res.writeHead(400, { 'Content-Type': 'text/plain' });
+    res.end('400 Bad Request');
+    return;
+  }
   if (url === '/' || url === '') url = '/index.html';
   const filePath = resolve(join(__dirname, '.' + url));
 
   // Basic security: stay within __dirname
-  if (!filePath.startsWith(__dirname)) {
+  const relativePath = relative(__dirname, filePath);
+  if (relativePath === '..' || relativePath.startsWith(`..${sep}`) || isAbsolute(relativePath)) {
     res.writeHead(403); res.end('Forbidden'); return;
   }
 

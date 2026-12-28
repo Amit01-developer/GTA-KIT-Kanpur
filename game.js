@@ -150,6 +150,9 @@ function buildWorld() {
     const lt = document.getElementById('load-text');
     if (lt) lt.textContent = 'ERROR: ' + err.message;
     console.error('buildWorld crash:', err);
+    // Show full stack on screen
+    document.getElementById('load-bar').style.background = '#e02020';
+    alert('Game crash: ' + err.message + '\n\n' + err.stack);
   }
 }
 
@@ -457,7 +460,7 @@ function buildMainBuilding() {
       const wx = BX - 39 + col * 6;
       const wy = 3.5 + row * 6;
       // Window frame (dark)
-      addBox(wx, wy, BZ - 11.1, 3.5, 3, 0.2, 0x1a237e, false); (light blue)
+      addBox(wx, wy, BZ - 11.1, 3.5, 3, 0.2, 0x1a237e, false);
       addBox(wx, wy, BZ - 11, 3, 2.5, 0.1, 0x4fc3f7, false);
     }
   }
@@ -1283,7 +1286,7 @@ function onKeyDown(e) {
   if (e.code === 'KeyT') toggleDayNight();
   if (e.code === 'KeyM') {
     const mm = document.getElementById('minimap');
-    mm.style.display = mm.style.display === 'none' ? 'block' : 'block';
+    mm.style.display = mm.style.display === 'none' ? 'block' : 'none';
   }
 }
 
