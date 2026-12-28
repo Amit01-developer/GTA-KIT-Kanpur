@@ -39,7 +39,7 @@ function init() {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.8;
+  renderer.toneMappingExposure = 1.2;
 
   scene = new THREE.Scene();
   scene.fog = new THREE.Fog(0x87ceeb, 50, settings.fogDist);
@@ -1523,7 +1523,7 @@ function updateVehicleProximity() {
 }
 
 function updateCamera() {
-  const dist = 8, heightOff = 4;
+  const dist = 12, heightOff = 7;
   const camX = player.pos.x + Math.sin(player.yaw) * dist;
   const camY = player.pos.y + heightOff;
   const camZ = player.pos.z + Math.cos(player.yaw) * dist;
@@ -1531,7 +1531,7 @@ function updateCamera() {
   camera.position.set(camX, camY, camZ);
   const lookAt = new THREE.Vector3(
     player.pos.x,
-    player.pos.y + 1.5,
+    player.pos.y + 1.0,
     player.pos.z
   );
   camera.lookAt(lookAt);
@@ -1660,7 +1660,10 @@ function drawMinimap() {
 // ─── DAY/NIGHT ───────────────────────────────────────────────────────────────
 function updateSky(hour) {
   dayTime = ((hour % 24) + 24) % 24;
-  const phi = THREE.MathUtils.degToRad(90 - (dayTime / 24) * 360);
+  // phi: sun elevation. At hour=6 → horizon (90°), hour=12 → zenith (0°), hour=18 → horizon again.
+  // Map 0–24h to a half-circle above horizon so sun stays visible during daytime.
+  const sunElevation = Math.sin((dayTime - 6) / 12 * Math.PI); // 0 at 6h, 1 at 12h, 0 at 18h
+  const phi = THREE.MathUtils.degToRad(90 - Math.max(2, sunElevation * 88));
   const theta = THREE.MathUtils.degToRad(180);
   sun.setFromSphericalCoords(1, phi, theta);
 
@@ -1675,10 +1678,10 @@ function updateSky(hour) {
 
   if (window._sunLight) {
     const night = dayTime < 6 || dayTime > 21;
-    window._sunLight.intensity = night ? 0.1 : (dayTime < 12 ? dayTime / 8 : (24 - dayTime) / 6);
+    window._sunLight.intensity = night ? 0.1 : 1.8;
     window._sunLight.position.set(
-      Math.cos(phi) * 100,
       Math.sin(phi) * 100,
+      Math.cos(phi) * 100,
       60
     );
   }
