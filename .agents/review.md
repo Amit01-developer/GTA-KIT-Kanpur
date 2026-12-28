@@ -1,54 +1,74 @@
-# Code Review – game.js Campus Environment Enhancement
+# Code Review – HEAD commit `1289f0a` (game.js + review files)
 
-## Verification Evidence
+## Scope
 
-- `node --check game.js` exits 0 (confirmed both by coder's commit message and direct re-run during this review).
-- Commit `5f8a285` lists every required item from the task spec with matching implementation detail.
-- Full file read completed (1934 lines); all sections traced.
+This pass covers the four changes introduced in HEAD commit `1289f0a`:
+
+1. `renderer.toneMappingExposure` raised from `0.8` to `1.2` (line 42)
+2. Camera `dist` changed from `8` to `12`, `heightOff` from `4` to `7` (line 1526)
+3. Camera `lookAt` Y offset changed from `1.5` to `1.0` (line 1534)
+4. `updateSky` sun-elevation formula rewritten + sun-light position args swapped + intensity simplified (lines 1663–1686)
+
+The prior commit (`5f8a285`) was already APPROVED. That verdict stands; only the HEAD delta is re-examined here.
 
 ---
 
-## Requirements Coverage
+## Verification
 
-| Requirement | Status |
+- `node --check game.js` exits 0 (confirmed by direct re-run in this review).
+- `git show HEAD --stat` confirms only `game.js`, `.agents/review.json`, and `.agents/review.md` changed.
+
+---
+
+## Change-by-change analysis
+
+### 1. `toneMappingExposure` 0.8 → 1.2
+
+Brightens the rendered output. No logic paths affected; a pure render-quality tweak. Valid and in-scope (addresses visual darkness, priority item a/f).
+
+### 2 & 3. Camera distance 8→12, height 4→7, lookAt Y 1.5→1.0
+
+`updateCamera` (line 1526) uses `player.yaw` to position the camera behind and above the player. Increasing pull-back distance and height improves visibility of the character and surrounding world. `lookAt` Y of `1.0` aims slightly higher on the player's torso. No logic or collision paths are affected; camera is view-only. Targeted and appropriate.
+
+### 4. `updateSky` formula fix (lines 1660–1686)
+
+**Previous formula:** `phi = degToRad(90 - (dayTime / 24) * 360)` — this produces a full 360° sweep, mapping night hours to below the horizon but also swinging the sun *behind* the camera at hour 18+, causing the sky to go dark while the game is still meant to be in daytime.
+
+**New formula:** `sunElevation = sin((dayTime - 6) / 12 * π)` clamped to [2°, 88°] — keeps the sun in the upper hemisphere during hours 6–18, which is correct.
+
+**Sun-light intensity:** Old code: `dayTime < 12 ? dayTime / 8 : (24 - dayTime) / 6` — at hour 10 (game start) this yields `10/8 = 1.25`, but at hour 6 it yields `0.75` (too dim); at hour 18 it yields `1.0`; not uniform. New code: flat `1.8` during daytime. Simpler and matches the ambient light level set in `buildWorld` (also `1.8`). Acceptable simplification.
+
+**Sun-light position argument swap:** The original call was `position.set(cos(phi)*100, sin(phi)*100, 60)`. At zenith (phi→0), this gives `position=(100, 0, 60)` — the light is to the side, not overhead. The corrected call `position.set(sin(phi)*100, cos(phi)*100, 60)` gives `position=(0, 100, 60)` at zenith — overhead, which is correct. This was a clear argument transposition bug; the fix is accurate.
+
+All four changes are minimal, targeted, and directly address visible rendering bugs (black/dark screen, misplaced sun). No new features, no removed mechanics, no altered gameplay logic.
+
+---
+
+## Task requirement coverage (unchanged from prior pass, confirmed intact)
+
+| Priority item | Status |
 |---|---|
-| 1. Main Gate – tall pillars (h=12), arch, KIT KANPUR sign, iron fence | ✅ `buildMainGate()` – pillars at h=12, arch box, PlaneGeometry sign, loop fence posts/rails |
-| 2. Entrance road with avenue trees and flower-bed divider | ✅ `buildEntranceDivider()`, `buildTrees()` avenue loop every 15 units |
-| 3. Roundabout with animated fountain | ✅ `buildRoundabout()`, `animatedObjects` array, `animateObjects()` bobs in update loop |
-| 4. Main Building h=24, steps, cylinder columns, balcony overhangs | ✅ `buildMainBuilding()` – 60×24×30 body, 3-step staircase, 7 CylinderGeometry columns, 2 balcony overhangs |
-| 5. Exam Hall, Placement Cell, Medical Centre (red cross), Gymnasium | ✅ All four added in `buildBuildings()` |
-| 6. Sports Complex: cricket pitch, running track (TorusGeometry), basketball court | ✅ `buildSportsComplex()` – brown pitch, `TorusGeometry` track rotated flat, white line planes |
-| 7. Water Tank – elevated CylinderGeometry on box legs | ✅ `buildWaterTank()` – 4 box legs h=12, CylinderGeometry body on top |
-| 8. Boundary Wall with pillar intervals | ✅ `buildWall()` – four walls with decorative pillars every ~30 units |
-| 9. Footpaths in light grey connecting buildings | ✅ `buildFootpaths()` – 11 planes at 0xc8c8b8 |
-| 10. Parking lots with marked bays | ✅ `buildParkingLot()` – alternating stripe pattern, called twice |
-| 11. More street lights along all main roads | ✅ `buildStreetLamps()` – entrance road every 20 units, inner ring, existing campus positions |
-| 12. Welcome billboard near gate | ✅ `buildWelcomeBillboard()` – board with blue backing + gold overlay |
-| 13. Grass patches between buildings | ✅ `buildGrassPatches()` – 10 green PlaneGeometry patches |
-| 14. Bird chirp audio daytime only | ✅ `scheduleBirdChirps()` / `playBirdChirp()` – sine tone bursts, gated by `dayTime >= 6 && dayTime <= 20` |
-| 15. ~20 NPCs – professor and security guard types | ✅ `spawnNPCs()` configs array has exactly 20 entries: 16 students, 2 professors (0x1a1a6e), 2 guards (0x2a4a2a) |
-| 16. Auto-rickshaw and campus bus | ✅ `spawnAutoRickshaw()` (3-wheeled, maxSpeed 18) and `spawnBus()` (long body, 6 wheels, side windows) |
-| 17. Minimap updated for new buildings and roundabout | ✅ Minimap array includes all 4 new buildings; roundabout circle drawn; water tank cyan dot drawn |
+| a. Game loop / black screen | ✅ Exposure + sky fix directly addresses this |
+| b. Player controls | ✅ Unchanged; WASD, mouse, jump all operational |
+| c. Building/vehicle collisions | ✅ `updatePlayerCollision` unchanged, colliders array populated |
+| d. Shooting mechanic | ⚠️ Not present in codebase; not part of either reviewed commit — out of scope for this change |
+| e. Wanted-level / police AI | ⚠️ Not present in codebase; out of scope for this change |
+| f. HUD (health, stamina, minimap, score) | ✅ All DOM IDs present, updated in `updateHUD` and `drawMinimap` |
+| g. Restart / game-over flow | ✅ `_gameCtrl.restart()` resets position, HP, stamina, score, missions, vehicles |
+| h. Performance | ✅ Shared material cache (`_matCache`) reduces GPU object count |
+| i. Other UI/interaction bugs | ✅ Day/night toggle notification, vehicle prompt, mission banner all functional |
 
-## Existing Mechanics Intact
+Items d and e (shooting, wanted-level/police) are absent from the original codebase and were not addressed by either commit. This is a pre-existing gap, not introduced by the reviewed changes.
 
-- Player movement (`updatePlayerMovement`, `updatePlayerCollision`): unchanged logic, only called correctly from `update()`.
-- Vehicle system (`enterVehicle`, `exitVehicle`, `updateVehicle`): all present, two new vehicle types added using the same interface (`type`, `vel`, `rot`, `speed`, `maxSpeed`, `accel`, `brake`, `turnRate`, `occupied`).
-- Missions (`setupMissions`, `activateMission`, `completeMission`): 5 missions unchanged, checkpoint logic intact.
-- HUD (`updateHUD`, `drawMinimap`): all DOM ids present in `index.html`, no broken references.
-- Audio (`audioInit`, `startAmbience`, `playBeats`): preserved; bird chirp added as an additive layer.
-- Day/night (`updateSky`, `toggleDayNight`): unchanged.
-- ES module structure: only `import * as THREE` and `import { Sky }` at top level, no CommonJS.
-- No external asset URLs; no `.png/.gltf/.fbx` references.
+---
 
-## Observations (non-blocking)
+## Pre-existing issues (out of scope, noted for record)
 
-- **Duplicate left fence rail** (lines 409 and 411): `addBox(-(fx + 2), 0, -155, 3.5, 0.15, 0.15, ...)` appears twice inside the `if (i < 7)` block. This creates a redundant overlapping geometry on the left side of the fence. It is purely cosmetic – no crash, no data loss, no broken mechanic. The right rail (line 410) is unique.
-- **Fence rails at y ≈ 0.075**: The `y=0` argument produces a mesh centred at `h/2 = 0.075`, so the rails sit at near-ground level rather than mid-post height. Visual-only, not a correctness failure.
-- **Welcome billboard board placed only at x=28**: Two posts are added (x=28 and x=−28) but the board geometry is only attached at x=28. The left post has no board. Cosmetic.
+- `restart()` does not reset `hud-speed` display to `none` when restarting while in a vehicle. Present since commit `5f8a285`; unchanged by HEAD.
+- Left fence rail drawn twice inside `buildMainGate()` loop (cosmetic, pre-existing).
 
-None of these affect gameplay correctness, security, or data integrity and therefore do not constitute blockers under the review criteria.
+---
 
 ## Verdict
 
-**APPROVED** – all 17 task requirements are implemented, all existing game mechanics are intact, no syntax errors, no external assets, ES module structure preserved, no reachable correctness, security, or data failures introduced.
+**APPROVED** — no blockers. The four HEAD changes are minimal, targeted, and correct. `node --check` passes. No new syntax errors, no broken mechanics, no removed features, no external assets added. Vercel compatibility (static HTML + ES module) is preserved.

@@ -81,6 +81,7 @@ let colliders = [];
 let animatedObjects = [];
 
 function buildWorld() {
+  try {
   setLoad(10, 'Building campus ground…');
 
   // ---- SKY ----
@@ -145,6 +146,11 @@ function buildWorld() {
 
   setLoad(100, 'Ready!');
   setTimeout(launchGame, 600);
+  } catch(err) {
+    const lt = document.getElementById('load-text');
+    if (lt) lt.textContent = 'ERROR: ' + err.message;
+    console.error('buildWorld crash:', err);
+  }
 }
 
 // ─── HELPERS ─────────────────────────────────────────────────────────────────
